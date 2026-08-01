@@ -38,20 +38,19 @@ flowchart TD
     User([User Prompt]) --> Router{1. Intent Router}
 
     Router -->|General Chat| DirectChat[Direct LLM Response]
-    Router -->|Web/Code/Current Info| WebSearch[2a. Web Search<br/>Tavily / DuckDuckGo]
+    Router -->|Web/Code/Current Info| WebSearch["2a. Web Search<br/>Tavily / DuckDuckGo"]
     Router -->|Local Documents| ChromaDB[(2b. Chroma Vector DB)]
 
     ChromaDB -->|Retrieve Chunks| Grader{3. Relevancy Grader}
     Grader -->|Relevant Chunks Found| Generator[4. Answer Generator]
-    Grader -->|Irrelevant / Empty DB| WebSearch Fallback
+    Grader -->|Irrelevant or Empty DB| WebSearch
 
-    WebSearch Fallback --> WebSearch
     WebSearch --> Generator
 
     DirectChat --> Evaluator[5. Self-Evaluator]
     Generator --> Evaluator
 
-    Evaluator --> UI[Interactive Dashboard<br/>Response + Traces + Metrics + Sources]
+    Evaluator --> UI["Interactive Dashboard<br/>Response + Traces + Metrics + Sources"]
 ```
 
 ---
