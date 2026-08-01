@@ -1,0 +1,23 @@
+# Environment variables
+.env
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Local databases and uploaded data
+chroma_db/
+data/
+
+# IDE & system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

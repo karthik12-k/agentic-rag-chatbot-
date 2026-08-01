@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic RAG Engine & Analytics Dashboard</title>
+    <!-- Google Fonts Inter & Orbitron -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- TOP NAVIGATION BAR -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-network-wired logo-icon"></i>
+                <h1>AGENTIC <span class="accent-text">RAG</span></h1>
+                <span class="badge">V1.0 - Production Ready</span>
+            </div>
+            <div class="status-indicator">
+                <span id="api-status-badge" class="status-badge status-disconnected">
+                    <span class="status-dot"></span>
+                    <span id="api-status-text">Keys Unconfigured</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-body">
+            
+            <!-- LEFT PANEL: SETTINGS & INGESTION -->
+            <section class="panel side-panel" id="panel-left">
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-sliders section-icon"></i> System Configuration</h3>
+                    <div class="control-group">
+                        <label for="openai-key-input">OpenAI API Key</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="openai-key-input" placeholder="sk-proj-..." />
+                            <button class="toggle-password-btn" onclick="togglePassword('openai-key-input')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="help-text">Required for embeddings and agent loops. Stored locally.</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="tavily-key-input">Tavily Search API Key (Optional)</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="tavily-key-input" placeholder="tvly-..." />
+                            <button class="toggle-password-btn" onclick="togglePassword('tavily-key-input')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="help-text">Enables advanced web search fallback routing.</span>
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="saveSettings()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save & Connect
+                    </button>
+                </div>
+
+                <div class="panel-section" id="ingestion-section">
+                    <h3><i class="fa-solid fa-cloud-arrow-up section-icon"></i> Knowledge Ingestion</h3>
+                    
+                    <div id="drop-zone" class="drop-zone">
+                        <i class="fa-solid fa-file-pdf upload-icon"></i>
+                        <p>Drag & drop documents here or <span class="browse-link">browse</span></p>
+                        <span class="upload-sub">Supports: .pdf, .txt, .md (Max 10MB)</span>
+                        <input type="file" id="file-input" accept=".pdf,.txt,.md" style="display: none;" />
+                    </div>
+
+                    <div id="upload-progress-container" class="upload-progress-container" style="display: none;">
+                        <div class="upload-progress-header">
+                            <span id="uploading-filename">document.pdf</span>
+                            <span id="uploading-percentage">45%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="uploading-progress-bar" class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="document-list-container">
+                        <h4>Indexed Database Documents</h4>
+                        <ul id="indexed-files-list" class="document-list">
+                            <!-- Dynamically loaded -->
+                            <li class="empty-list-msg">No documents indexed in vector DB yet.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MIDDLE PANEL: CHAT INTERACTION -->
+            <section class="panel main-panel" id="panel-middle">
+                <div class="chat-header">
+                    <div class="chat-title-info">
+                        <h2>Conversational Agent</h2>
+                        <p id="chat-sub">Interactive trace visualizer enabled</p>
+                    </div>
+                    <button class="btn btn-clear-chat" onclick="clearChat()">
+                        <i class="fa-solid fa-trash-can"></i> Clear
+                    </button>
+                </div>
+
+                <div class="chat-messages-container" id="chat-messages">
+                    <!-- Default assistant greeting -->
+                    <div class="chat-msg assistant-msg">
+                        <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                        <div class="msg-content">
+                            <p>Hello! I am your **Agentic RAG Engine**. I can answer questions by querying the local vector database, running web searches, or talking directly based on your inputs.</p>
+                            <p>To begin, configure your **OpenAI API Key** on the left and upload some documents to query!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trace Log Tracker Overlay -->
+                <div id="active-trace-overlay" class="active-trace-overlay" style="display: none;">
+                    <div class="trace-overlay-header">
+                        <span><i class="fa-solid fa-spinner fa-spin"></i> Agent Decision Steps</span>
+                        <span class="routing-badge" id="current-routing-badge">Routing...</span>
+                    </div>
+                    <div class="trace-steps-timeline" id="trace-steps-timeline">
+                        <!-- Filled in real-time -->
+                    </div>
+                </div>
+
+                <div class="chat-input-bar">
+                    <input type="text" id="chat-query-input" placeholder="Ask a question about your indexed files or real-time info..." onkeydown="handleInputKeydown(event)" />
+                    <button id="send-query-btn" class="send-btn" onclick="submitQuery()">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: ANALYTICS & METRICS -->
+            <section class="panel side-panel" id="panel-right">
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-chart-line section-icon"></i> Agent Trace Analytics</h3>
+                    
+                    <div class="metric-cards-grid">
+                        <div class="metric-card">
+                            <span class="metric-title">Faithfulness</span>
+                            <div class="radial-metric-container">
+                                <span class="metric-val font-digit" id="faithfulness-val">--</span>
+                                <span class="metric-sub">No Hallucination</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-title">Answer Relevance</span>
+                            <div class="radial-metric-container">
+                                <span class="metric-val font-digit" id="relevance-val">--</span>
+                                <span class="metric-sub">Direct Answer</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-log-group">
+                        <label>Workflow Routing</label>
+                        <div class="info-badge-val" id="analytics-route">--</div>
+                    </div>
+
+                    <div class="metric-log-group">
+                        <label>Context Data Source</label>
+                        <div class="info-badge-val" id="analytics-source-type">--</div>
+                    </div>
+                </div>
+
+                <div class="panel-section flex-grow">
+                    <h3><i class="fa-solid fa-circle-info section-icon"></i> Source Citations</h3>
+                    <div class="citations-container" id="citations-container">
+                        <p class="empty-list-msg">Ask a query to view retrieved sources and metadata.</p>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-graduation-cap section-icon"></i> Evaluator Reasoning</h3>
+                    <div class="reasoning-box" id="evaluator-reasoning-text">
+                        No reasoning logs available yet. Submit a document query to trigger self-grading evaluation metrics.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <!-- Link Frontend Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
