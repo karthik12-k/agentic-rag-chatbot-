@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agentic RAG Engine & Analytics Dashboard</title>
-    <!-- Google Fonts Inter & Orbitron -->
+    <title>Agentic RAG — College AI Assistant & Analytics Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -18,9 +16,30 @@
             <div class="brand">
                 <i class="fa-solid fa-network-wired logo-icon"></i>
                 <h1>AGENTIC <span class="accent-text">RAG</span></h1>
-                <span class="badge">V1.0 - Production Ready</span>
+                <span class="badge">V2.0 • College Edition</span>
             </div>
-            <div class="status-indicator">
+            <div class="header-actions">
+                <button class="btn btn-studio" onclick="openStudioModal('podcast')" title="Podcast, Cheat Sheet, Answer-Sheet Grader, Mastery Heatmap & Benchmark Lab">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI Studio</span>
+                </button>
+                <button class="btn btn-header" onclick="openVivaModal()" title="AI Professor Oral Viva Exam Simulator">
+                    <i class="fa-solid fa-user-tie"></i> <span>Viva</span>
+                </button>
+                <button class="btn btn-header" onclick="openGraphModal()" title="Interactive Visual Knowledge Graph">
+                    <i class="fa-solid fa-diagram-project"></i> <span>Graph</span>
+                </button>
+                <button class="btn btn-header" onclick="openIntelModal()" title="Past-Paper Predictor & Syllabus Gap Finder">
+                    <i class="fa-solid fa-brain"></i> <span>Exam Intel</span>
+                </button>
+                <button class="btn btn-header" onclick="openStudyModal()" title="Generate Quiz, Flashcards, or Study Plan">
+                    <i class="fa-solid fa-book-open-reader"></i> <span>Study</span>
+                </button>
+                <button class="btn btn-header" onclick="openAnalyticsModal()" title="View Session Analytics & Charts">
+                    <i class="fa-solid fa-chart-pie"></i> <span>Analytics</span>
+                </button>
+                <button class="btn btn-header" onclick="exportChatMarkdown()" title="Export Chat & Citations as Markdown">
+                    <i class="fa-solid fa-file-export"></i> <span>Export</span>
+                </button>
                 <span id="api-status-badge" class="status-badge status-disconnected">
                     <span class="status-dot"></span>
                     <span id="api-status-text">Keys Unconfigured</span>
@@ -30,50 +49,103 @@
 
         <!-- MAIN LAYOUT -->
         <main class="app-body">
-            
             <!-- LEFT PANEL: SETTINGS & INGESTION -->
             <section class="panel side-panel" id="panel-left">
                 <div class="panel-section">
-                    <h3><i class="fa-solid fa-sliders section-icon"></i> System Configuration</h3>
+                    <h3><i class="fa-solid fa-sliders section-icon"></i> AI Provider Setup</h3>
+
                     <div class="control-group">
-                        <label for="openai-key-input">OpenAI API Key</label>
+                        <label for="provider-select">LLM Provider</label>
+                        <select id="provider-select" class="styled-select" onchange="onProviderChange()">
+                            <option value="openai">OpenAI</option>
+                            <option value="gemini">Google Gemini (Free Tier)</option>
+                            <option value="groq">Groq (Fast Free Tier)</option>
+                            <option value="ollama">Ollama (Local &amp; Free)</option>
+                            <option value="custom">Custom (OpenAI-Compatible)</option>
+                        </select>
+                        <span class="help-text" id="provider-help-text">Best accuracy with GPT-4o-mini &amp; text-embedding-3-small.</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="model-input">Model Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="model-input" placeholder="gpt-4o-mini" class="no-pad-right" />
+                        </div>
+                    </div>
+
+                    <div class="control-group" id="base-url-group" style="display: none;">
+                        <label for="base-url-input">API Base URL</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="base-url-input" placeholder="http://127.0.0.1:11434/v1" class="no-pad-right" />
+                        </div>
+                    </div>
+
+                    <div class="control-group" id="api-key-group">
+                        <label for="openai-key-input" id="api-key-label">OpenAI API Key</label>
                         <div class="input-wrapper">
                             <input type="password" id="openai-key-input" placeholder="sk-proj-..." />
-                            <button class="toggle-password-btn" onclick="togglePassword('openai-key-input')">
+                            <button class="toggle-password-btn" type="button" onclick="togglePassword('openai-key-input')">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
                         </div>
-                        <span class="help-text">Required for embeddings and agent loops. Stored locally.</span>
+                        <span class="help-text">Stored locally in your browser.</span>
                     </div>
+
                     <div class="control-group">
-                        <label for="tavily-key-input">Tavily Search API Key (Optional)</label>
+                        <label for="tavily-key-input">Tavily Search Key (Optional)</label>
                         <div class="input-wrapper">
                             <input type="password" id="tavily-key-input" placeholder="tvly-..." />
-                            <button class="toggle-password-btn" onclick="togglePassword('tavily-key-input')">
+                            <button class="toggle-password-btn" type="button" onclick="togglePassword('tavily-key-input')">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
                         </div>
-                        <span class="help-text">Enables advanced web search fallback routing.</span>
+                        <span class="help-text">Falls back to free DuckDuckGo search if empty.</span>
                     </div>
+
                     <button class="btn btn-primary btn-full" onclick="saveSettings()">
-                        <i class="fa-solid fa-floppy-disk"></i> Save & Connect
+                        <i class="fa-solid fa-floppy-disk"></i> Save &amp; Connect
                     </button>
                 </div>
 
                 <div class="panel-section" id="ingestion-section">
                     <h3><i class="fa-solid fa-cloud-arrow-up section-icon"></i> Knowledge Ingestion</h3>
-                    
+
+                    <div class="control-group">
+                        <label for="upload-category-select">Document Category</label>
+                        <select id="upload-category-select" class="styled-select">
+                            <option value="General">General</option>
+                            <option value="Syllabus">Syllabus</option>
+                            <option value="Notes">Notes</option>
+                            <option value="Exams">Exams</option>
+                            <option value="Placements">Placements</option>
+                            <option value="Events">Events</option>
+                            <option value="Handbook">Handbook</option>
+                        </select>
+                    </div>
+
+                    <label class="ocr-toggle-label" title="Extract text from scanned/image PDFs using your AI provider's Vision model">
+                        <input type="checkbox" id="enable-ocr-checkbox" />
+                        <span><i class="fa-solid fa-eye"></i> Auto-OCR scanned PDFs (Vision AI)</span>
+                    </label>
+
                     <div id="drop-zone" class="drop-zone">
                         <i class="fa-solid fa-file-pdf upload-icon"></i>
-                        <p>Drag & drop documents here or <span class="browse-link">browse</span></p>
-                        <span class="upload-sub">Supports: .pdf, .txt, .md (Max 10MB)</span>
+                        <p>Drag &amp; drop or <span class="browse-link">browse</span></p>
+                        <span class="upload-sub">PDF, TXT, MD • Hybrid Vector + BM25</span>
                         <input type="file" id="file-input" accept=".pdf,.txt,.md" style="display: none;" />
+                    </div>
+
+                    <div class="url-ingest-box">
+                        <input type="text" id="url-ingest-input" placeholder="Paste YouTube lecture or web URL..." />
+                        <button class="btn btn-header" id="url-ingest-btn" onclick="ingestUrl()" title="Index YouTube transcript or web article">
+                            <i class="fa-solid fa-link"></i>
+                        </button>
                     </div>
 
                     <div id="upload-progress-container" class="upload-progress-container" style="display: none;">
                         <div class="upload-progress-header">
                             <span id="uploading-filename">document.pdf</span>
-                            <span id="uploading-percentage">45%</span>
+                            <span id="uploading-percentage">0%</span>
                         </div>
                         <div class="progress-bar-bg">
                             <div id="uploading-progress-bar" class="progress-bar-fill"></div>
@@ -81,10 +153,12 @@
                     </div>
 
                     <div class="document-list-container">
-                        <h4>Indexed Database Documents</h4>
+                        <div class="doc-list-header">
+                            <h4>Indexed Documents</h4>
+                            <span id="doc-count-badge" class="badge">0</span>
+                        </div>
                         <ul id="indexed-files-list" class="document-list">
-                            <!-- Dynamically loaded -->
-                            <li class="empty-list-msg">No documents indexed in vector DB yet.</li>
+                            <li class="empty-list-msg">No documents indexed yet.</li>
                         </ul>
                     </div>
                 </div>
@@ -95,38 +169,82 @@
                 <div class="chat-header">
                     <div class="chat-title-info">
                         <h2>Conversational Agent</h2>
-                        <p id="chat-sub">Interactive trace visualizer enabled</p>
+                        <p id="chat-sub"><i class="fa-solid fa-bolt"></i> Live SSE streaming • Memory • Hybrid Search</p>
                     </div>
-                    <button class="btn btn-clear-chat" onclick="clearChat()">
-                        <i class="fa-solid fa-trash-can"></i> Clear
-                    </button>
+                    <div class="chat-header-controls">
+                        <button id="privacy-mode-btn" class="privacy-toggle-btn" onclick="togglePrivacyMode()" title="Strict Local-Only Privacy Mode: blocks Web Search fallback">
+                            <i class="fa-solid fa-shield-halved"></i> Local Only
+                        </button>
+                        <div class="mode-toggle" role="group" aria-label="RAG Mode">
+                            <button id="mode-agentic-btn" class="mode-btn active" onclick="setChatMode('agentic')" title="Agentic Corrective RAG">
+                                Agentic
+                            </button>
+                            <button id="mode-compare-btn" class="mode-btn" onclick="setChatMode('compare')" title="Compare Naive RAG vs Agentic CRAG side-by-side">
+                                <i class="fa-solid fa-code-compare"></i> Compare
+                            </button>
+                            <button id="mode-debate-btn" class="mode-btn" onclick="setChatMode('debate')" title="Multi-Agent Debate: Draft → Strict Examiner → Synthesizer">
+                                <i class="fa-solid fa-people-arrows"></i> Debate
+                            </button>
+                        </div>
+                        <button class="btn btn-clear-chat" onclick="clearChat()">
+                            <i class="fa-solid fa-trash-can"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SCOPE FILTER BAR -->
+                <div class="scope-bar">
+                    <div class="scope-group">
+                        <label for="filter-category"><i class="fa-solid fa-tags"></i></label>
+                        <select id="filter-category" class="styled-select compact" onchange="onCategoryFilterChange()">
+                            <option value="ALL">All Categories</option>
+                            <option value="General">General</option>
+                            <option value="Syllabus">Syllabus</option>
+                            <option value="Notes">Notes</option>
+                            <option value="Exams">Exams</option>
+                            <option value="Placements">Placements</option>
+                            <option value="Events">Events</option>
+                            <option value="Handbook">Handbook</option>
+                        </select>
+                    </div>
+                    <div class="scope-group">
+                        <label for="filter-source"><i class="fa-solid fa-file-lines"></i></label>
+                        <select id="filter-source" class="styled-select compact">
+                            <option value="ALL">All Documents</option>
+                        </select>
+                    </div>
+                    <div class="quick-chips">
+                        <button class="chip-btn" onclick="useQuickPrompt('Summarize the key topics from my uploaded syllabus and notes.')">Summarize Notes</button>
+                        <button class="chip-btn" onclick="useQuickPrompt('What are the important exam rules or dates in the documents?')">Exam Rules</button>
+                        <button class="chip-btn" onclick="useQuickPrompt('What are the latest AI trends in education this year?')">Live Web</button>
+                    </div>
                 </div>
 
                 <div class="chat-messages-container" id="chat-messages">
-                    <!-- Default assistant greeting -->
                     <div class="chat-msg assistant-msg">
                         <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
                         <div class="msg-content">
-                            <p>Hello! I am your **Agentic RAG Engine**. I can answer questions by querying the local vector database, running web searches, or talking directly based on your inputs.</p>
-                            <p>To begin, configure your **OpenAI API Key** on the left and upload some documents to query!</p>
+                            <p>Welcome to your <strong>College Agentic RAG Engine v2.0</strong>!</p>
+                            <p>Now featuring <strong>free/local LLM providers</strong> (Gemini, Groq, Ollama), <strong>Hybrid Vector + BM25 Search</strong>, <strong>live streaming traces</strong>, <strong>multi-turn memory</strong>, <strong>exact page citations</strong>, <strong>Naive vs Agentic Compare Mode</strong>, <strong>Voice Input</strong>, and <strong>Study Mode</strong> (Quizzes, Flashcards &amp; 7-Day Study Plans).</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Trace Log Tracker Overlay -->
+                <!-- Live SSE Trace Log Tracker Overlay -->
                 <div id="active-trace-overlay" class="active-trace-overlay" style="display: none;">
                     <div class="trace-overlay-header">
-                        <span><i class="fa-solid fa-spinner fa-spin"></i> Agent Decision Steps</span>
+                        <span><i class="fa-solid fa-spinner fa-spin"></i> Live Agent Decision Steps</span>
                         <span class="routing-badge" id="current-routing-badge">Routing...</span>
                     </div>
-                    <div class="trace-steps-timeline" id="trace-steps-timeline">
-                        <!-- Filled in real-time -->
-                    </div>
+                    <div class="trace-steps-timeline" id="trace-steps-timeline"></div>
                 </div>
 
                 <div class="chat-input-bar">
-                    <input type="text" id="chat-query-input" placeholder="Ask a question about your indexed files or real-time info..." onkeydown="handleInputKeydown(event)" />
-                    <button id="send-query-btn" class="send-btn" onclick="submitQuery()">
+                    <button id="voice-btn" class="voice-btn" onclick="toggleVoiceInput()" title="Voice Input (Speech-to-Text)">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <input type="text" id="chat-query-input" placeholder="Ask about your syllabus, notes, follow-up questions, or live web info..." onkeydown="handleInputKeydown(event)" />
+                    <button id="send-query-btn" class="send-btn" onclick="submitQuery()" title="Send Query">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
@@ -136,7 +254,7 @@
             <section class="panel side-panel" id="panel-right">
                 <div class="panel-section">
                     <h3><i class="fa-solid fa-chart-line section-icon"></i> Agent Trace Analytics</h3>
-                    
+
                     <div class="metric-cards-grid">
                         <div class="metric-card">
                             <span class="metric-title">Faithfulness</span>
@@ -146,7 +264,7 @@
                             </div>
                         </div>
                         <div class="metric-card">
-                            <span class="metric-title">Answer Relevance</span>
+                            <span class="metric-title">Relevance</span>
                             <div class="radial-metric-container">
                                 <span class="metric-val font-digit" id="relevance-val">--</span>
                                 <span class="metric-sub">Direct Answer</span>
@@ -154,35 +272,252 @@
                         </div>
                     </div>
 
-                    <div class="metric-log-group">
-                        <label>Workflow Routing</label>
-                        <div class="info-badge-val" id="analytics-route">--</div>
+                    <div class="metric-meta-row">
+                        <div class="metric-log-group flex-1">
+                            <label>Route</label>
+                            <div class="info-badge-val" id="analytics-route">--</div>
+                        </div>
+                        <div class="metric-log-group flex-1">
+                            <label>Latency</label>
+                            <div class="info-badge-val" id="analytics-latency">--</div>
+                        </div>
                     </div>
 
                     <div class="metric-log-group">
-                        <label>Context Data Source</label>
+                        <label>Context Source</label>
                         <div class="info-badge-val" id="analytics-source-type">--</div>
+                    </div>
+
+                    <div class="metric-log-group" id="rewritten-query-group" style="display: none;">
+                        <label>Rewritten Query</label>
+                        <div class="info-badge-val rewritten-val" id="analytics-rewritten-query">--</div>
+                    </div>
+
+                    <!-- Mini Session Route Distribution -->
+                    <div class="mini-session-widget" onclick="openAnalyticsModal()" title="Click for full analytics">
+                        <div class="mini-widget-head">
+                            <span>Session Routes (<span id="session-total-queries">0</span>)</span>
+                            <span class="link-mini">Details &rarr;</span>
+                        </div>
+                        <div class="stacked-bar" id="mini-route-bar">
+                            <div class="bar-seg seg-empty" style="width: 100%;"></div>
+                        </div>
+                        <div class="mini-legend">
+                            <span><i class="dot dot-vec"></i> DB</span>
+                            <span><i class="dot dot-web"></i> Web</span>
+                            <span><i class="dot dot-chat"></i> Chat</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="panel-section flex-grow">
-                    <h3><i class="fa-solid fa-circle-info section-icon"></i> Source Citations</h3>
+                    <h3><i class="fa-solid fa-quote-left section-icon"></i> Source Citations</h3>
                     <div class="citations-container" id="citations-container">
-                        <p class="empty-list-msg">Ask a query to view retrieved sources and metadata.</p>
+                        <p class="empty-list-msg">Ask a query to view exact page citations and click to inspect chunks.</p>
                     </div>
                 </div>
 
                 <div class="panel-section">
                     <h3><i class="fa-solid fa-graduation-cap section-icon"></i> Evaluator Reasoning</h3>
                     <div class="reasoning-box" id="evaluator-reasoning-text">
-                        No reasoning logs available yet. Submit a document query to trigger self-grading evaluation metrics.
+                        No reasoning logs yet. Submit a query to trigger self-grading evaluation.
                     </div>
                 </div>
             </section>
-
         </main>
     </div>
-    <!-- Link Frontend Logic -->
+
+    <!-- MODAL: CHUNK INSPECTOR / DOCUMENT PREVIEW -->
+    <div id="chunk-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('chunk-modal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="chunk-modal-title"><i class="fa-solid fa-magnifying-glass"></i> Source Chunk Preview</h3>
+                    <p id="chunk-modal-sub" class="modal-sub">Exact retrieved text backing the answer</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('chunk-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="chunk-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: STUDY MODE (QUIZ / FLASHCARDS / STUDY PLAN) -->
+    <div id="study-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('study-modal')">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-book-open-reader"></i> College Study Mode</h3>
+                    <p class="modal-sub">Generate interactive MCQs, flashcards, or a 7-day study plan from your indexed PDFs</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('study-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="study-controls">
+                <select id="study-type-select" class="styled-select compact">
+                    <option value="quiz">MCQ Quiz (Interactive)</option>
+                    <option value="flashcards">Flip Flashcards</option>
+                    <option value="study_plan">7-Day Study Plan</option>
+                </select>
+                <select id="study-source-select" class="styled-select compact">
+                    <option value="ALL">All Documents</option>
+                </select>
+                <select id="study-count-select" class="styled-select compact">
+                    <option value="4">4 items</option>
+                    <option value="5" selected>5 items</option>
+                    <option value="8">8 items</option>
+                </select>
+                <button class="btn btn-primary" id="study-generate-btn" onclick="generateStudyMaterial()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+                </button>
+            </div>
+            <div class="modal-body" id="study-modal-body">
+                <p class="empty-list-msg">Select a study mode and click <strong>Generate</strong> to create revision material from your uploaded documents.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SESSION ANALYTICS DASHBOARD -->
+    <div id="analytics-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('analytics-modal')">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-chart-pie"></i> Session Analytics Dashboard</h3>
+                    <p class="modal-sub">Live metrics across all queries in this session</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('analytics-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="analytics-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: MOCK VIVA / ORAL EXAM SIMULATOR -->
+    <div id="viva-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('viva-modal')">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-user-tie"></i> Mock Viva / Oral Exam Simulator</h3>
+                    <p class="modal-sub">AI Professor asks adaptive questions from your PDFs and grades your typed or spoken answer out of 10</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('viva-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="study-controls">
+                <select id="viva-source-select" class="styled-select compact">
+                    <option value="ALL">All Documents</option>
+                </select>
+                <select id="viva-difficulty-select" class="styled-select compact">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Strict Professor</option>
+                </select>
+                <button class="btn btn-primary" id="viva-ask-btn" onclick="askNextVivaQuestion()">
+                    <i class="fa-solid fa-circle-question"></i> Ask Question
+                </button>
+                <span class="meta-pill score" id="viva-avg-badge">Avg: -- / 10</span>
+            </div>
+            <div class="modal-body" id="viva-modal-body">
+                <p class="empty-list-msg">Click <strong>Ask Question</strong> to start your mock viva exam. You can answer by typing or clicking the microphone!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VISUAL KNOWLEDGE GRAPH -->
+    <div id="graph-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('graph-modal')">
+        <div class="modal-card modal-xl">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-diagram-project"></i> Subject Knowledge Graph</h3>
+                    <p class="modal-sub">Click any concept node to inspect its summary, source page, and connected topics</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('graph-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="study-controls">
+                <select id="graph-source-select" class="styled-select compact">
+                    <option value="ALL">All Documents</option>
+                </select>
+                <button class="btn btn-primary" id="graph-build-btn" onclick="buildKnowledgeGraph()">
+                    <i class="fa-solid fa-sparkles"></i> Build Graph
+                </button>
+                <div class="graph-legend">
+                    <span><i class="dot" style="background:#06b6d4;"></i>Core</span>
+                    <span><i class="dot" style="background:#8b5cf6;"></i>Method</span>
+                    <span><i class="dot" style="background:#10b981;"></i>Theory</span>
+                    <span><i class="dot" style="background:#fbbf24;"></i>Exam</span>
+                </div>
+            </div>
+            <div class="graph-layout">
+                <div class="graph-canvas-wrap" id="graph-canvas-wrap">
+                    <p class="empty-list-msg">Click <strong>Build Graph</strong> to map key concepts across your uploaded documents.</p>
+                </div>
+                <aside class="graph-inspector" id="graph-inspector">
+                    <p class="empty-list-msg">Select a concept node to see its definition and links.</p>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EXAM INTELLIGENCE (PAPER PREDICTOR + SYLLABUS GAP FINDER) -->
+    <div id="intel-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeModal('intel-modal')">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-brain"></i> Exam Intelligence Hub</h3>
+                    <p class="modal-sub">Find repeated high-weightage exam topics or audit your Notes against your Syllabus</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal('intel-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="intel-tabs">
+                <button class="intel-tab-btn active" id="tab-papers-btn" onclick="switchIntelTab('papers')">
+                    <i class="fa-solid fa-fire"></i> Paper &amp; Question Bank Predictor
+                </button>
+                <button class="intel-tab-btn" id="tab-gap-btn" onclick="switchIntelTab('gap')">
+                    <i class="fa-solid fa-clipboard-check"></i> Syllabus vs Notes Gap Finder
+                </button>
+            </div>
+            <div id="intel-papers-controls" class="study-controls">
+                <select id="papers-source-select" class="styled-select compact">
+                    <option value="ALL">All Documents</option>
+                </select>
+                <button class="btn btn-primary" id="papers-run-btn" onclick="runPaperAnalysis()">
+                    <i class="fa-solid fa-chart-simple"></i> Analyze Papers
+                </button>
+            </div>
+            <div id="intel-gap-controls" class="study-controls" style="display: none;">
+                <label class="help-text" style="color:var(--text-secondary);">Syllabus:</label>
+                <select id="gap-syllabus-select" class="styled-select compact"></select>
+                <label class="help-text" style="color:var(--text-secondary);">Notes:</label>
+                <select id="gap-notes-select" class="styled-select compact">
+                    <option value="ALL">All Other Docs</option>
+                </select>
+                <button class="btn btn-primary" id="gap-run-btn" onclick="runGapAnalysis()">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Check Coverage
+                </button>
+            </div>
+            <div class="modal-body" id="intel-modal-body">
+                <p class="empty-list-msg">Choose a tool above and click the button to analyze your uploaded PDFs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AI STUDIO HUB (PODCAST, CHEAT SHEET, SHEET GRADER, MASTERY, BENCHMARK) -->
+    <div id="studio-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) { stopPodcast(); closeModal('studio-modal'); }">
+        <div class="modal-card modal-xl">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> AI Studio Hub</h3>
+                    <p class="modal-sub">Audio Podcast • 1-Page Cheat Sheet • Handwritten Answer-Sheet Grader • Mastery Heatmap • Benchmark Lab</p>
+                </div>
+                <button class="modal-close-btn" onclick="stopPodcast(); closeModal('studio-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="intel-tabs studio-tabs">
+                <button class="intel-tab-btn active" id="stab-podcast" onclick="switchStudioTab('podcast')"><i class="fa-solid fa-podcast"></i> Podcast</button>
+                <button class="intel-tab-btn" id="stab-cheatsheet" onclick="switchStudioTab('cheatsheet')"><i class="fa-solid fa-file-lines"></i> Cheat Sheet</button>
+                <button class="intel-tab-btn" id="stab-sheet" onclick="switchStudioTab('sheet')"><i class="fa-solid fa-pen-to-square"></i> Sheet Grader</button>
+                <button class="intel-tab-btn" id="stab-mastery" onclick="switchStudioTab('mastery')"><i class="fa-solid fa-fire-flame-curved"></i> Mastery</button>
+                <button class="intel-tab-btn" id="stab-benchmark" onclick="switchStudioTab('benchmark')"><i class="fa-solid fa-flask"></i> Benchmark Lab</button>
+            </div>
+            <div class="modal-body" id="studio-modal-body" style="flex:1;"></div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
 </body>
 </html>
