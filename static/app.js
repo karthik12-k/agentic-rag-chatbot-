@@ -90,12 +90,32 @@ let quizScore = { answered: 0, correct: 0 };
 
 // Initialize
 window.addEventListener("DOMContentLoaded", () => {
+    initBackgroundTheme();
     loadSettings();
     applyProviderUI(false);
     checkSystemStatus();
     setupDragAndDrop();
     updateMiniSessionWidget();
 });
+
+// ================= BACKGROUND THEME SWITCHER =================
+function initBackgroundTheme() {
+    const saved = localStorage.getItem("rag_bg_theme") || "glass";
+    setBackgroundTheme(saved, false);
+}
+
+function setBackgroundTheme(theme, persist = true) {
+    const valid = ["glass", "library", "campus"].includes(theme) ? theme : "glass";
+    const layer = document.getElementById("bg-image-layer");
+    if (layer) {
+        layer.classList.remove("theme-glass", "theme-library", "theme-campus");
+        layer.classList.add(`theme-${valid}`);
+    }
+    document.querySelectorAll(".bg-dot").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.bg === valid);
+    });
+    if (persist) localStorage.setItem("rag_bg_theme", valid);
+}
 
 // ================= SETTINGS & PROVIDERS =================
 function buildAuthHeaders(extra = {}) {

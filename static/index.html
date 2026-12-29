@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <div class="bg-image-layer" id="bg-image-layer"></div>
+    <div class="bg-scrim"></div>
     <div class="glow-bg"></div>
     <div class="app-container">
         <!-- TOP NAVIGATION BAR -->
@@ -40,6 +42,11 @@
                 <button class="btn btn-header" onclick="exportChatMarkdown()" title="Export Chat & Citations as Markdown">
                     <i class="fa-solid fa-file-export"></i> <span>Export</span>
                 </button>
+                <div class="bg-picker" title="Switch Background Theme">
+                    <button class="bg-dot active" data-bg="glass" onclick="setBackgroundTheme('glass')" title="Sapphire Glass"></button>
+                    <button class="bg-dot" data-bg="library" onclick="setBackgroundTheme('library')" title="Dusk Library"></button>
+                    <button class="bg-dot" data-bg="campus" onclick="setBackgroundTheme('campus')" title="Twilight Campus"></button>
+                </div>
                 <span id="api-status-badge" class="status-badge status-disconnected">
                     <span class="status-dot"></span>
                     <span id="api-status-text">Keys Unconfigured</span>
